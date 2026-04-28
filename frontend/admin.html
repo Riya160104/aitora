@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Visitor Leaderboard</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:'DM Sans',sans-serif;background:#f5f7fb;padding:2rem}
+        .container{max-width:1400px;margin:0 auto}
+        .header{background:linear-gradient(135deg,#1a0a3c 0%,#4a1aff 100%);color:white;padding:2rem;border-radius:16px;margin-bottom:2rem}
+        .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.5rem;margin-bottom:2rem}
+        .stat-card{background:white;padding:1.5rem;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,0.1)}
+        .stat-number{font-size:2rem;font-weight:bold;color:#4a1aff}
+        .controls{background:white;padding:1rem;border-radius:12px;margin-bottom:1.5rem;display:flex;gap:1rem;flex-wrap:wrap;justify-content:space-between}
+        .search-box{padding:0.5rem 1rem;border:1px solid #ddd;border-radius:8px;width:300px}
+        .btn{background:#4a1aff;color:white;border:none;padding:0.5rem 1rem;border-radius:8px;cursor:pointer}
+        table{width:100%;background:white;border-radius:12px;overflow:hidden}
+        th{background:#f8f9fa;padding:1rem;text-align:left}
+        td{padding:1rem;border-top:1px solid #eee}
+        .badge{background:#4a1aff;color:white;padding:0.25rem 0.5rem;border-radius:20px;font-size:0.75rem}
+        .loading{text-align:center;padding:2rem}
+        @media(max-width:768px){body{padding:1rem}.controls{flex-direction:column}.search-box{width:100%}table{font-size:0.75rem}}
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header"><h1>📊 Visitor Leaderboard</h1><p>Real-time tracking of who visits your site</p></div>
+    <div class="stats-grid" id="statsGrid">
+        <div class="stat-card"><div class="stat-number" id="totalVisitors">—</div><div>Total Visitors</div></div>
+        <div class="stat-card"><div class="stat-number" id="totalVisits">—</div><div>Total Visits</div></div>
+        <div class="stat-card"><div class="stat-number" id="identified">—</div><div>Identified (Email)</div></div>
+    </div>
+    <div class="controls">
+        <input type="text" class="search-box" id="searchInput" placeholder="Search by name or email...">
+        <button class="btn" onclick="exportCSV()">📥 Export CSV</button>
+        <button class="btn" onclick="fetchLeaderboard()">🔄 Refresh</button>
+    </div>
+    <div id="tableContainer"><div class="loading">Loading...</div></div>
+</div>
+<script>
+    const API_URL = window.location.origin + '/api';
+    async function fetchLeaderboard(){
+        const username=prompt('Admin username:','admin');
+        const password=prompt('Admin password:','');
+        if(!username||!password) return;
+        try{
+            const res=await fetch(`${API_URL}/visitors/leaderboard`,{headers:{'Authorization':'Basic '+btoa(`${username}:${password}`)}});
+            if(!res.ok)throw new Error('Auth failed');
+            const data=await res.json();
+            render(data);
+        }catch(err){document.getElementById('tableContainer').innerHTML='<div class="loading" style="color:red;">❌ Authentication failed</div>';}
+    }
+    function render(data){
+        document.getElementById('totalVisitors').textContent=data.stats.total_visitors||0;
+        document.getElementById('totalVisits').textContent=data.stats.total_visits||0;
+        document.getElementById('identified').textContent=data.stats.identified_visitors||0;
+        const search=document.getElementById('searchInput').value.toLowerCase();
+        const filtered=data.visitors.filter(v=>(v.name&&v.name.toLowerCase().includes(search))||(v.email&&v.email.toLowerCase().includes(search)));
+        let html=`<table><thead><tr><th>Name</th><th>Email</th><th>Visits</th><th>First Visit</th><th>Last Visit</th></tr></thead><tbody>`;
+        filtered.forEach(v=>{html+=`<tr><td><strong>${v.name||'Anonymous'}</strong></td><td>${v.email||'—'}</td><td><span class="badge">${v.visit_count}</span></td><td>${new Date(v.first_visit).toLocaleString()}</td><td>${new Date(v.last_visit).toLocaleString()}</td></tr>`;});
+        html+=`</tbody></table>`;
+        document.getElementById('tableContainer').innerHTML=html;
+    }
+    async function exportCSV(){
+        const username=prompt('Admin username:','admin');
+        const password=prompt('Admin password:','');
+        window.location.href=`${API_URL}/visitors/export/csv?auth=${btoa(`${username}:${password}`)}`;
+    }
+    document.getElementById('searchInput').addEventListener('input',()=>fetchLeaderboard());
+    fetchLeaderboard();
+    setInterval(fetchLeaderboard,30000);
+</script>
+</body>
+</html>

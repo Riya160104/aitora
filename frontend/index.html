@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aitora — Decision Intelligence | Connect Decisions to Outcomes</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=Playfair+Display:ital,wght@0,500;0,700;0,800;0,900;1,700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+--ink:#0a0a0f;--ink2:#3a3a4a;--ink3:#6b6b80;
+--surface:#ffffff;--surface2:#f6f5f2;--surface3:#f0efe9;
+--accent:#1a0a3c;--accent2:#4a1aff;--accent3:#7c5cff;
+--line:rgba(10,10,15,0.1);--line2:rgba(10,10,15,0.06);
+--green:#0a7a4a;--greenBg:#e6f7ef;
+--amber:#a05c00;--amberBg:#fff4e0;
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--ink);line-height:1.6;overflow-x:hidden}
+
+/* CUSTOM CURSOR from v2 */
+.cursor{position:fixed;width:8px;height:8px;background:var(--accent2);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform .15s,background .2s;mix-blend-mode:screen}
+.cursor-ring{position:fixed;width:32px;height:32px;border:1px solid rgba(74,26,255,0.4);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:all .25s cubic-bezier(.25,.46,.45,.94)}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(255,255,255,0.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line2);padding:0 5vw;display:flex;align-items:center;justify-content:space-between;height:60px}
+.nav-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;letter-spacing:-0.5px;color:var(--accent)}
+.nav-cta{background:var(--accent);color:#fff;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;padding:9px 20px;border-radius:6px;border:none;cursor:pointer;letter-spacing:0.2px;transition:background 0.2s}
+.nav-cta:hover{background:var(--accent2)}
+.nav-pill{font-size:12px;color:var(--accent2);background:rgba(74,26,255,0.08);padding:4px 10px;border-radius:20px;font-weight:500}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;align-items:center;padding:100px 5vw 80px;position:relative;overflow:hidden}
+.hero-bg{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(var(--line2) 1px,transparent 1px),linear-gradient(90deg,var(--line2) 1px,transparent 1px);background-size:60px 60px;opacity:0.6}
+.hero-blob{position:absolute;width:700px;height:700px;right:-200px;top:-100px;background:radial-gradient(circle,rgba(124,92,255,0.12) 0%,rgba(74,26,255,0.04) 60%,transparent 80%);border-radius:50%}
+.hero-inner{position:relative;max-width:1200px;margin:0 auto;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--line);border-radius:20px;padding:6px 14px 6px 10px;margin-bottom:28px}
+.hero-badge-dot{width:8px;height:8px;background:#22c55e;border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.6;transform:scale(1.3)}}
+.hero-badge span{font-size:12px;color:var(--ink2);font-weight:500}
+h1{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(36px,4.5vw,58px);line-height:1.08;letter-spacing:-1.5px;color:var(--ink)}
+h1 em{font-style:normal;color:var(--accent2)}
+.hero-sub{font-size:17px;color:var(--ink2);line-height:1.65;margin:20px 0 36px;max-width:480px;font-weight:300}
+.hero-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.btn-primary{background:var(--accent);color:#fff;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;padding:14px 28px;border-radius:8px;border:none;cursor:pointer;transition:all 0.2s;letter-spacing:0.1px}
+.btn-primary:hover{background:var(--accent2);transform:translateY(-1px)}
+.hero-micro{font-size:12px;color:var(--ink3)}
+.hero-micro strong{color:var(--accent2)}
+
+/* FLOW DIAGRAM */
+.hero-visual{display:flex;flex-direction:column;align-items:center;gap:0}
+.flow-node{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 20px;width:240px;position:relative}
+.flow-node-label{font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink3);margin-bottom:4px}
+.flow-node-value{font-size:15px;font-weight:500;color:var(--ink)}
+.flow-arrow{width:2px;height:28px;background:var(--line);margin:0 auto;position:relative}
+.flow-arrow::after{content:'';position:absolute;bottom:-6px;left:-4px;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:7px solid var(--line)}
+.flow-signals{display:flex;flex-direction:column;gap:8px;width:240px}
+.signal-tag{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-radius:8px;font-size:13px}
+.signal-down{background:#fff0f0;color:#c0392b}
+.signal-up{background:#fff4e0;color:#a05c00}
+.flow-node.outcome{border-color:rgba(74,26,255,0.25);background:rgba(74,26,255,0.03)}
+.flow-node.aitora-node{border-color:var(--accent2);background:var(--accent);color:#fff}
+.flow-node.aitora-node .flow-node-label{color:rgba(255,255,255,0.6)}
+.flow-node.aitora-node .flow-node-value{color:#fff}
+.aitora-result{font-size:13px;color:rgba(255,255,255,0.85);margin-top:4px}
+.aitora-result span{background:rgba(255,255,255,0.15);padding:2px 8px;border-radius:4px;display:inline-block;margin:2px 4px 2px 0;font-size:11px}
+
+/* SECTION BASE */
+section{padding:90px 5vw}
+.container{max-width:1200px;margin:0 auto}
+.section-label{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--accent2);margin-bottom:14px}
+.section-title{font-family:'Syne',sans-serif;font-weight:700;font-size:clamp(28px,3.5vw,42px);letter-spacing:-0.8px;color:var(--ink);line-height:1.15}
+.section-sub{font-size:16px;color:var(--ink2);margin-top:14px;line-height:1.7;font-weight:300;max-width:540px}
+
+/* AHA SECTION */
+.aha-section{background:var(--surface2);border-top:1px solid var(--line2);border-bottom:1px solid var(--line2)}
+.aha-center{text-align:center;max-width:680px;margin:0 auto}
+.aha-quote{font-family:'Syne',sans-serif;font-size:clamp(22px,3vw,34px);font-weight:700;letter-spacing:-0.5px;color:var(--ink);line-height:1.25;margin:32px 0 12px}
+.aha-quote em{font-style:normal;color:var(--accent2)}
+.aha-sub{font-size:16px;color:var(--ink3);font-weight:300}
+
+/* PROBLEM */
+.problem-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:48px}
+.problem-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:28px;transition:border-color 0.2s;position:relative;overflow:hidden}
+.problem-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent2),var(--accent3))}
+.problem-icon{font-size:24px;margin-bottom:16px}
+.problem-card h3{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--ink);margin-bottom:10px}
+.problem-card p{font-size:14px;color:var(--ink2);line-height:1.65;font-weight:300}
+.problem-statement{margin-top:48px;text-align:center;padding:32px;background:var(--accent);border-radius:16px;color:#fff}
+.problem-statement p{font-family:'Syne',sans-serif;font-size:clamp(18px,2.5vw,26px);font-weight:700;letter-spacing:-0.3px}
+
+/* NUMBERS */
+.numbers-section{background:var(--accent);color:#fff}
+.numbers-section .section-label{color:rgba(255,255,255,0.5)}
+.numbers-section .section-title{color:#fff}
+.numbers-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.1);border-radius:16px;overflow:hidden;margin-top:48px}
+.number-cell{padding:36px 28px;background:rgba(255,255,255,0.04);cursor:pointer;transition:background 0.2s;position:relative}
+.number-cell:hover{background:rgba(255,255,255,0.09)}
+.number-big{font-family:'Syne',sans-serif;font-size:clamp(32px,4vw,52px);font-weight:800;letter-spacing:-1px;color:#fff}
+.number-label{font-size:13px;color:rgba(255,255,255,0.55);margin-top:6px;font-weight:300;line-height:1.5}
+.number-tooltip{display:none;position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:#fff;color:var(--ink);font-size:12px;padding:8px 14px;border-radius:8px;width:200px;text-align:center;line-height:1.5;box-shadow:0 4px 20px rgba(0,0,0,0.2);z-index:10}
+.number-cell:hover .number-tooltip{display:block}
+
+/* WHAT YOU GET */
+.features-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin-top:48px}
+.feature-card{background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:28px;cursor:pointer;transition:all 0.2s}
+.feature-card:hover{border-color:var(--accent2);background:rgba(74,26,255,0.03);transform:translateY(-2px)}
+.feature-arrow{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--accent2);margin-bottom:12px}
+.feature-card h3{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--ink);margin-bottom:8px}
+.feature-card p{font-size:14px;color:var(--ink2);line-height:1.65;font-weight:300}
+.features-headline{font-family:'Syne',sans-serif;font-size:clamp(24px,3vw,38px);font-weight:700;letter-spacing:-0.5px;color:var(--ink);margin-bottom:4px}
+
+/* HOW IT WORKS */
+.how-section{background:var(--surface2)}
+.steps-row{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:52px;position:relative}
+.steps-row::before{content:'';position:absolute;top:40px;left:16.5%;right:16.5%;height:1px;background:linear-gradient(90deg,transparent,var(--accent2),transparent);z-index:0}
+.step{text-align:center;padding:0 24px;position:relative;z-index:1;cursor:pointer}
+.step-num{width:80px;height:80px;border-radius:50%;background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--accent2);margin:0 auto 20px;transition:all 0.2s}
+.step:hover .step-num{background:var(--accent);color:#fff;border-color:var(--accent)}
+.step h3{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--ink);margin-bottom:8px}
+.step p{font-size:14px;color:var(--ink2);line-height:1.65;font-weight:300}
+.step-example{margin-top:10px;font-size:12px;color:var(--accent2);background:rgba(74,26,255,0.08);padding:4px 10px;border-radius:4px;display:inline-block;opacity:0;transition:opacity 0.2s}
+.step:hover .step-example{opacity:1}
+
+/* WHY NOW */
+.whynow-inner{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+.whynow-stat{margin:28px 0}
+.whynow-stat .pct{font-family:'Syne',sans-serif;font-size:56px;font-weight:800;letter-spacing:-2px;color:var(--accent2)}
+.whynow-stat p{font-size:15px;color:var(--ink2);margin-top:4px;font-weight:300}
+.whynow-visual{background:var(--surface2);border:1px solid var(--line);border-radius:20px;padding:32px;overflow:hidden;position:relative}
+.agent-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:16px}
+.agent-dot{width:100%;padding-top:100%;border-radius:4px;background:var(--accent3);opacity:0;animation:appear 0.3s forwards}
+@keyframes appear{to{opacity:0.7}}
+.whynow-caption{font-size:13px;color:var(--ink3);margin-top:16px}
+
+/* DIFFERENTIATION */
+.diff-section{background:var(--ink)}
+.diff-section .section-label{color:rgba(255,255,255,0.4)}
+.diff-section .section-title{color:#fff}
+.diff-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.08);border-radius:20px;overflow:hidden;margin-top:48px}
+.diff-col{padding:40px}
+.diff-col.left{background:rgba(255,255,255,0.03)}
+.diff-col.right{background:rgba(74,26,255,0.15)}
+.diff-col h3{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:24px}
+.diff-col.left h3{color:rgba(255,255,255,0.35)}
+.diff-col.right h3{color:var(--accent3)}
+.diff-item{display:flex;align-items:flex-start;gap:14px;margin-bottom:20px}
+.diff-item-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px}
+.diff-col.left .diff-item-icon{background:rgba(255,255,255,0.07);color:rgba(255,255,255,0.4)}
+.diff-col.right .diff-item-icon{background:rgba(124,92,255,0.25);color:var(--accent3)}
+.diff-item-text h4{font-size:15px;font-weight:500;color:#fff;margin-bottom:2px}
+.diff-col.left .diff-item-text h4{color:rgba(255,255,255,0.5)}
+.diff-item-text p{font-size:13px;color:rgba(255,255,255,0.35);font-weight:300}
+.diff-col.right .diff-item-text p{color:rgba(255,255,255,0.6)}
+
+/* PRODUCT PREVIEW */
+.preview-section{background:var(--surface2)}
+.mock-ui{background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;margin-top:48px;box-shadow:0 20px 60px rgba(10,10,15,0.08)}
+.mock-header{background:var(--surface2);border-bottom:1px solid var(--line2);padding:14px 20px;display:flex;align-items:center;gap:8px}
+.mock-dot{width:10px;height:10px;border-radius:50%}
+.mock-title{font-size:13px;color:var(--ink2);margin-left:8px;font-weight:500}
+.mock-body{padding:28px}
+.mock-card{border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}
+.mock-card-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px}
+.mock-card-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--ink)}
+.mock-badge{font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px}
+.badge-red{background:#fff0f0;color:#c0392b}
+.badge-blue{background:rgba(74,26,255,0.08);color:var(--accent2)}
+.badge-green{background:var(--greenBg);color:var(--green)}
+.impact-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.impact-label{font-size:13px;color:var(--ink3);width:180px;flex-shrink:0}
+.impact-bar-wrap{flex:1;background:var(--surface3);border-radius:4px;height:6px;overflow:hidden}
+.impact-bar{height:100%;border-radius:4px;transition:width 1s cubic-bezier(0.4,0,0.2,1)}
+.bar-red{background:#e74c3c}
+.bar-amber{background:#f39c12}
+.impact-val{font-size:12px;font-weight:600;width:40px;text-align:right}
+.val-red{color:#c0392b}
+.val-amber{color:#a05c00}
+.mock-section-label{font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink3);margin:20px 0 10px}
+.action-item{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surface2);border-radius:8px;margin-bottom:8px;font-size:14px;color:var(--ink2)}
+.action-num{width:22px;height:22px;background:var(--accent);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+
+/* DESIGN PARTNER */
+.partner-section{background:var(--accent);color:#fff;position:relative;overflow:hidden}
+.partner-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 70% 50%,rgba(124,92,255,0.3),transparent 60%)}
+.partner-inner{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+.partner-section .section-label{color:rgba(255,255,255,0.5)}
+.partner-section .section-title{color:#fff;max-width:400px}
+.partner-section .section-sub{color:rgba(255,255,255,0.65);max-width:400px}
+.partner-benefits{list-style:none;margin:28px 0}
+.partner-benefits li{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px;font-size:15px;color:rgba(255,255,255,0.8);font-weight:300}
+.partner-benefits li::before{content:'';width:18px;height:18px;background:rgba(255,255,255,0.15);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='8' fill='none'%3E%3Cpath d='M1 4l2.5 2.5L9 1' stroke='white' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:center;background-color:rgba(255,255,255,0.2)}
+.partner-form{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:20px;padding:36px}
+.partner-form h3{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:#fff;margin-bottom:6px}
+.partner-form p{font-size:13px;color:rgba(255,255,255,0.5);margin-bottom:24px}
+.form-field{margin-bottom:16px}
+.form-field label{display:block;font-size:12px;color:rgba(255,255,255,0.5);margin-bottom:6px;font-weight:500;letter-spacing:0.5px}
+.form-field input,.form-field textarea{width:100%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:11px 14px;font-family:'DM Sans',sans-serif;font-size:14px;color:#fff;outline:none;transition:border-color 0.2s}
+.form-field input::placeholder,.form-field textarea::placeholder{color:rgba(255,255,255,0.3)}
+.form-field input:focus,.form-field textarea:focus{border-color:rgba(255,255,255,0.4)}
+.form-field textarea{resize:none;height:80px}
+.spots-counter{display:flex;align-items:center;gap:8px;margin-bottom:20px}
+.spots-dots{display:flex;gap:5px}
+.spot-dot{width:10px;height:10px;border-radius:50%}
+.spot-filled{background:#22c55e}
+.spot-open{background:rgba(255,255,255,0.2)}
+.spots-text{font-size:12px;color:rgba(255,255,255,0.6)}
+.spots-text strong{color:#fff}
+.btn-white{background:#fff;color:var(--accent);font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;padding:14px 28px;border-radius:8px;border:none;cursor:pointer;width:100%;transition:all 0.2s}
+.btn-white:hover{background:rgba(255,255,255,0.9);transform:translateY(-1px)}
+.form-reassure{font-size:12px;color:rgba(255,255,255,0.4);text-align:center;margin-top:12px}
+
+/* FAQ */
+.faq-section{background:var(--surface)}
+.faq-list{max-width:720px;margin:48px auto 0}
+.faq-item{border-bottom:1px solid var(--line2);overflow:hidden}
+.faq-q{display:flex;align-items:center;justify-content:space-between;padding:20px 0;cursor:pointer;font-size:16px;font-weight:500;color:var(--ink);gap:16px;transition:color 0.2s}
+.faq-q:hover{color:var(--accent2)}
+.faq-icon{width:24px;height:24px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px;color:var(--ink3);transition:all 0.2s}
+.faq-a{display:none;padding:0 0 20px;font-size:14px;color:var(--ink2);line-height:1.75;font-weight:300}
+.faq-item.open .faq-a{display:block}
+.faq-item.open .faq-icon{background:var(--accent);border-color:var(--accent);color:#fff;transform:rotate(45deg)}
+
+/* FOOTER */
+footer{background:var(--ink);color:rgba(255,255,255,0.4);padding:48px 5vw;display:flex;align-items:center;justify-content:space-between}
+.footer-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:18px;color:rgba(255,255,255,0.7)}
+.footer-links{display:flex;gap:24px;font-size:13px}
+.footer-links a{color:rgba(255,255,255,0.4);text-decoration:none;transition:color 0.2s}
+.footer-links a:hover{color:#fff}
+
+@media(max-width:900px){
+  .hero-inner,.whynow-inner,.partner-inner,.diff-grid{grid-template-columns:1fr}
+  .numbers-grid{grid-template-columns:repeat(2,1fr)}
+  .problem-grid,.features-grid,.steps-row{grid-template-columns:1fr}
+  .steps-row::before{display:none}
+  .hero-visual{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<nav>
+  <div class="nav-logo">Aitora</div>
+  <div style="display:flex;align-items:center;gap:16px">
+    <div class="nav-pill">Early Access — 3 spots left</div>
+    <button class="nav-cta" onclick="document.getElementById('apply').scrollIntoView({behavior:'smooth'})">Apply →</button>
+  </div>
+</nav>
+
+<!-- HERO - NEW CONTENT -->
+<section class="hero">
+  <div class="hero-bg">
+    <div class="hero-grid"></div>
+    <div class="hero-blob"></div>
+  </div>
+  <div class="hero-inner">
+    <div>
+      <div class="hero-badge">
+        <span class="hero-badge-dot"></span>
+        <span>Apply to be a founding design partner — 3 of 5 spots remaining</span>
+      </div>
+      <h1>Your data already knows <em>why your business works.</em></h1>
+      <p class="hero-sub">Aitora connects decisions to outcomes across your company — giving leadership the intelligence layer it's been missing.</p>
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="document.getElementById('apply').scrollIntoView({behavior:'smooth'})">Apply to be a founding design partner →</button>
+      </div>
+      <p style="margin-top:14px;" class="hero-micro"><strong>20 minutes.</strong> No sales pitch. Just a real conversation.</p>
+    </div>
+    <div class="hero-visual">
+      <div class="flow-node">
+        <div class="flow-node-label">Decision made</div>
+        <div class="flow-node-value">Changed ICP targeting criteria</div>
+      </div>
+      <div class="flow-arrow"></div>
+      <div class="flow-signals">
+        <div class="signal-tag signal-down">↓ Pipeline velocity — 23%</div>
+        <div class="signal-tag signal-up">↑ Onboarding friction + 40%</div>
+      </div>
+      <div class="flow-arrow"></div>
+      <div class="flow-node outcome">
+        <div class="flow-node-label">Observed outcome</div>
+        <div class="flow-node-value">Churn increased by 18%</div>
+      </div>
+      <div class="flow-arrow"></div>
+      <div class="flow-node aitora-node">
+        <div class="flow-node-label">Aitora intelligence</div>
+        <div class="flow-node-value">Root cause identified</div>
+        <div class="aitora-result">
+          <span>Revert ICP</span>
+          <span>Fix onboarding</span>
+          <span>Realign sales</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AHA MOMENT -->
+<section class="aha-section" style="padding:70px 5vw">
+  <div class="container">
+    <div class="aha-center">
+      <div class="section-label">The fundamental problem</div>
+      <div class="aha-quote">Your business is already generating the answer.<br><em>You just can't see the connection.</em></div>
+      <p class="aha-sub">Every signal is there — in your CRM, your product analytics, your support tickets, your revenue data. Aitora reads them together, traces the thread, and shows you exactly what caused what.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM, STATS, FEATURES, ETC. (Same as original - keeping it concise) -->
+<section style="background:var(--surface)">
+  <div class="container">
+    <div class="section-label">Why this matters now</div>
+    <div class="section-title">Three gaps that cost you<br>more than you realise</div>
+    <div class="problem-grid">
+      <div class="problem-card"><div class="problem-icon">⬛</div><h3>Data is fragmented by design</h3><p>Your CRM, product data, support tickets, and finance tools each tell a partial story.</p></div>
+      <div class="problem-card"><div class="problem-icon">⬛</div><h3>Every team sees a different truth</h3><p>Marketing sees pipeline. Product sees activation. Finance sees revenue. No shared map.</p></div>
+      <div class="problem-card"><div class="problem-icon">⬛</div><h3>No cause → effect visibility</h3><p>You see churn spiked. You cannot see that a pricing change three months ago caused it.</p></div>
+    </div>
+    <div class="problem-statement"><p>You are making high-stakes decisions with partial information.<br>Not because you lack data — because you lack the connections between it.</p></div>
+  </div>
+</section>
+
+<!-- NUMBERS SECTION -->
+<section class="numbers-section">
+  <div class="container">
+    <div class="section-label">The scale of the problem</div>
+    <div class="section-title">This isn't a small gap.<br>It's a structural one.</div>
+    <div class="numbers-grid">
+      <div class="number-cell"><div class="number-big">$3.1T</div><div class="number-label">Lost to poor business decisions annually</div><div class="number-tooltip">Decision quality is the largest driver of enterprise value destruction.</div></div>
+      <div class="number-cell"><div class="number-big">67%</div><div class="number-label">Of leaders feel data-rich but decision-blind</div><div class="number-tooltip">More dashboards, more tools — still guessing.</div></div>
+      <div class="number-cell"><div class="number-big">73 days</div><div class="number-label">Average lag between decision & impact</div><div class="number-tooltip">By the time you see the effect, you've made 3 more decisions.</div></div>
+      <div class="number-cell"><div class="number-big">0</div><div class="number-label">Tools built for decision intelligence at your scale</div><div class="number-tooltip">Aitora is built specifically for companies at your stage.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES, HOW IT WORKS, WHY NOW, DIFF, PRODUCT PREVIEW - Keeping original structure -->
+<section><div class="container"><div class="section-label">What Aitora gives you</div><div class="features-headline">Not dashboards. Answers.</div><div class="features-grid"><div class="feature-card"><div class="feature-arrow">→</div><h3>What actually changed</h3><p>Surfaces the exact decision that started the ripple.</p></div><div class="feature-card"><div class="feature-arrow">→</div><h3>What it caused downstream</h3><p>See how a hiring freeze or pricing shift compounds across departments.</p></div><div class="feature-card"><div class="feature-arrow">→</div><h3>Who influenced it</h3><p>Accountability without blame — learn from what worked.</p></div><div class="feature-card"><div class="feature-arrow">→</div><h3>What to do next</h3><p>Root cause + specific, prioritised actions.</p></div></div></div></section>
+
+<section class="how-section"><div class="container"><div class="section-label">How it works</div><div class="section-title">Three steps from fragmented<br>data to clear intelligence</div><div class="steps-row"><div class="step"><div class="step-num">1</div><h3>Connect</h3><p>Link your existing tools in minutes. Read-only access.</p></div><div class="step"><div class="step-num">2</div><h3>Map</h3><p>Aitora builds a living decision graph across every tool.</p></div><div class="step"><div class="step-num">3</div><h3>Explain</h3><p>Ask "Why did churn increase?" → Root cause + actions.</p></div></div></div></section>
+
+<section><div class="container"><div class="whynow-inner"><div><div class="section-label">Why this moment</div><div class="section-title">AI is already making decisions<br>inside your company.</div><div class="whynow-stat"><div class="pct">80%</div><p>of enterprise software will include embedded AI agents by 2026.</p></div></div><div class="whynow-visual"><div style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:4px">AI agent activity</div><div class="agent-grid" id="agentGrid"></div><div class="whynow-caption">Each decision creates ripple effects. Without intelligence, they accumulate silently.</div></div></div></div></section>
+
+<section class="diff-section"><div class="container"><div class="section-label">Where Aitora sits</div><div class="section-title" style="color:#fff">Every other tool shows you<br>what happened. We show you why.</div><div class="diff-grid"><div class="diff-col left"><h3>What you already have</h3><div class="diff-item"><div class="diff-item-icon">📊</div><div class="diff-item-text"><h4>Tableau / Power BI</h4><p>Shows what happened last quarter. Cannot tell you why.</p></div></div></div><div class="diff-col right"><h3>What Aitora adds</h3><div class="diff-item"><div class="diff-item-icon">🔗</div><div class="diff-item-text"><h4>Decision-to-outcome mapping</h4><p>Connects every action to downstream impact.</p></div></div></div></div></div></section>
+
+<!-- DESIGN PARTNER SECTION -->
+<section class="partner-section" id="apply">
+  <div class="partner-bg"></div>
+  <div class="container">
+    <div class="partner-inner">
+      <div>
+        <div class="section-label">Design partner programme</div>
+        <div class="section-title">We're building this<br>with 5 companies.<br>Not for them.</div>
+        <ul class="partner-benefits">
+          <li>Direct input into the product roadmap</li>
+          <li>Decision intelligence live in your business from week one</li>
+          <li>Lifetime pricing locked at design partner rates</li>
+          <li>Founding team access — not a support ticket</li>
+        </ul>
+      </div>
+      <div class="partner-form">
+        <h3>Apply for a Design Partner Conversation</h3>
+        <p>20 minutes. No sales pitch. Just a real conversation.</p>
+        <div class="spots-counter"><div class="spots-dots"><div class="spot-dot spot-filled"></div><div class="spot-dot spot-filled"></div><div class="spot-dot spot-filled"></div><div class="spot-dot spot-open"></div><div class="spot-dot spot-open"></div></div><div class="spots-text"><strong>3 of 5 spots</strong> filled</div></div>
+        <div class="form-field"><label>Name</label><input type="text" id="appName" placeholder="First and last name"></div>
+        <div class="form-field"><label>Company + role</label><input type="text" id="appRole" placeholder="e.g. Acme Inc — Head of Product"></div>
+        <div class="form-field"><label>Work email</label><input type="email" id="appEmail" placeholder="you@company.com"></div>
+        <div class="form-field"><label>What decision do you wish you understood better?</label><textarea id="appQuestion" placeholder="The more specific, the better — we'll come prepared."></textarea></div>
+        <button class="btn-white" id="applyBtn">Apply for access →</button>
+        <div class="form-reassure">No commitment. No sales pitch. Just a real conversation.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq-section"><div class="container"><div class="section-label" style="text-align:center">Common questions</div><div class="section-title" style="text-align:center">Everything you need to know<br>before you apply</div><div class="faq-list"><div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span>How is Aitora different from BI tools?</span><div class="faq-icon">+</div></div><div class="faq-a">BI tools show what happened. Aitora shows why — tracing the specific decision months earlier.</div></div><div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span>What data does Aitora need?</span><div class="faq-icon">+</div></div><div class="faq-a">Read-only API to your existing tools. We never write to your systems.</div></div><div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span>How quickly will we see value?</span><div class="faq-icon">+</div></div><div class="faq-a">Design partners see their first intelligence within the first week.</div></div></div></div></section>
+
+<footer><div class="footer-logo">Aitora</div><div class="footer-links"><a href="#">Privacy</a><a href="#">Security</a><a href="#">Contact</a></div><div style="font-size:12px">© 2025 Aitora. All rights reserved.</div></footer>
+
+<script src="script.js"></script>
+</body>
+</html>
